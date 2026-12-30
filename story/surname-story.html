@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>What does your family name mean?</title>
+<meta name="description" content="Smith was a job. Hill was where somebody lived. Look up yours in Surname Story.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What does your family name mean?">
+<meta property="og:description" content="Smith was a job. Hill was where somebody lived. Look up yours in Surname Story.">
+<meta property="og:url" content="https://lancecabson.github.io/privacy/story/surname-story.html">
+<meta property="og:image" content="https://lancecabson.github.io/privacy/story/surname-story.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#FBF7F0; --ink:#2A1B0E; --soft:#6B5A48; --gold:#E0B25B; --card:#fff; --rule:#E7DCCB; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17120D; --ink:#F4ECDF; --soft:#B8A78F; --card:#241C14; --rule:#3A2E22; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 Georgia, 'Times New Roman', serif; display: grid; place-items: center; min-height: 100vh; padding: 24px 16px; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 8px 0 8px; }
+  p { color: var(--soft); margin: 8px 0; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 22px 18px; margin-top: 18px; }
+  .code { font: 700 30px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; margin: 12px 0 4px; user-select: all; }
+  a.btn { display: block; margin-top: 12px; padding: 16px; border-radius: 14px; font: 700 18px/1.2 system-ui, sans-serif; text-decoration: none; }
+  a.primary { background: linear-gradient(180deg, #F2CF86, #E0B25B 50%, #C99A43); color: #2A1B0E; }
+  a.secondary { border: 1px solid var(--rule); color: var(--ink); }
+  small { display: block; margin-top: 14px; color: var(--soft); font: 14px/1.4 system-ui, sans-serif; }
+</style>
+<style>img { width: 100%; height: auto; border-radius: 18px; } ol { text-align: left; margin: 0; padding-left: 22px; } li { margin: 6px 0; } [hidden] { display: none !important; }</style>
+</head>
+<body>
+<main>
+  <img src="surname-story.jpg" width="1024" height="500" alt="Surname Story">
+  <h1 id="title">What does your family name mean?</h1>
+  <p id="lead">Smith was a job. Hill was where somebody lived. Look up yours in Surname Story.</p>
+  <div class="card">
+    <div id="steps" hidden>
+      <ol>
+        <li>Get the app.</li>
+        <li>Come back to this page and tap <b>Open my invite</b>.</li>
+        <li>Look up your family name.</li>
+      </ol>
+    </div>
+    <a id="ios" class="btn primary" href="https://apps.apple.com/app/id6837458422">Get it on the App Store</a>
+    <a id="android" class="btn primary" href="https://play.google.com/store/apps/details?id=com.iphonegamesapps.surnamestory">Get it on Google Play</a>
+    <a id="open" class="btn secondary" href="#" hidden>Open my invite</a>
+  </div>
+  <div class="card" id="codebox" hidden>
+    <p>Or open the app, tap <b>I have a gift or an invite</b> and type:</p>
+    <div class="code" id="code"></div>
+  </div>
+  <small id="fine" hidden>The invite code stays in the part of the link after the #, so it is not sent to this website.</small>
+</main>
+<script>
+  // ?via= says which kind of share the link came from (never who sent it or which name): passed on to the store so installs can be counted.
+  // An invite code rides in the fragment (#ABCD2345), so it never reaches the server hosting this page.
+  var $ = function (id) { return document.getElementById(id); };
+  var via = (/[?&]via=([a-z0-9_-]{1,30})/.exec(location.search) || [])[1] || 'link';
+  var code = (location.hash || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(), invite = /^[A-Z0-9]{8}$/.test(code);
+  var ua = navigator.userAgent, android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  $('ios').href += '?ct=share_' + via;
+  $('android').href += '&referrer=' + encodeURIComponent('utm_source=share&utm_medium=' + via);
+  if (android) $('ios').hidden = true;
+  if (ios) $('android').hidden = true;
+  if (invite) {
+    $('title').textContent = 'A relative has an extra answer for you';
+    $('lead').textContent = 'Look up your family name in Surname Story. One more answer about it opens for you, and they get one about theirs.';
+    $('steps').hidden = $('open').hidden = $('codebox').hidden = $('fine').hidden = false;
+    $('open').href = 'surnamestory://invite/' + code;
+    $('code').textContent = code.slice(0, 4) + ' ' + code.slice(4);
+    // Someone who already has the app goes straight in; harmless if it is not installed.
+    if (android || ios) setTimeout(function () { location.href = 'surnamestory://invite/' + code; }, 400);
+  } else if (android || ios) {
+    location.replace($(android ? 'android' : 'ios').href);
+  }
+</script>
+</body>
+</html>
